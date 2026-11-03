@@ -80,12 +80,20 @@
         "title": "Claude: 发送选中代码到 CLI（不带前缀）"
       },
       {
+        "command": "easyClaude.sendFilePath",
+        "title": "Claude: 发送路径到 CLI"
+      },
+      {
         "command": "codex.sendSelectedCode",
         "title": "Codex: 发送选中代码到 CLI（带前缀）"
       },
       {
         "command": "codex.sendSelectedCodeWithoutPrefix",
         "title": "Codex: 发送选中代码到 CLI（不带前缀）"
+      },
+      {
+        "command": "codex.sendFilePath",
+        "title": "Codex: 发送路径到 CLI"
       },
       {
         "command": "codex.smartTerminalPaste",
@@ -120,6 +128,10 @@
           "when": "config.codeSelected.cli == 'claude'"
         },
         {
+          "command": "easyClaude.sendFilePath",
+          "when": "config.codeSelected.cli == 'claude'"
+        },
+        {
           "command": "codex.sendSelectedCode",
           "when": "config.codeSelected.cli == 'codex'"
         },
@@ -128,7 +140,23 @@
           "when": "config.codeSelected.cli == 'codex'"
         },
         {
+          "command": "codex.sendFilePath",
+          "when": "config.codeSelected.cli == 'codex'"
+        },
+        {
           "command": "codex.smartTerminalPaste",
+          "when": "config.codeSelected.cli == 'codex'"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "easyClaude.sendFilePath",
+          "group": "6_copypath@21",
+          "when": "config.codeSelected.cli == 'claude'"
+        },
+        {
+          "command": "codex.sendFilePath",
+          "group": "6_copypath@21",
           "when": "config.codeSelected.cli == 'codex'"
         }
       ],

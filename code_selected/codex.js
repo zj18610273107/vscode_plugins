@@ -170,14 +170,6 @@ function sendSelectedCode(includePrefix) {
 		return;
 	}
 
-	const terminal = findCodexTerminal();
-	if (!terminal) {
-		vscode.window.showWarningMessage(
-			'请先打开 Codex CLI 终端，并让它处于活动状态。'
-		);
-		return;
-	}
-
 	const document = editor.document;
 	const workspaceFolder = vscode.workspace.getWorkspaceFolder(document.uri);
 	const relativePath = workspaceFolder
@@ -186,6 +178,23 @@ function sendSelectedCode(includePrefix) {
 	const content = editor.selection.start.line === editor.selection.end.line
 		? `${relativePath.replace(/\\/g, '/')}:${editor.selection.start.line + 1}`
 		: document.getText(editor.selection);
+
+	sendToCodex(content, includePrefix);
+}
+
+function sendFilePaths(paths) {
+	sendToCodex(paths.join(' '), false);
+}
+
+function sendToCodex(content, includePrefix) {
+	const terminal = findCodexTerminal();
+	if (!terminal) {
+		vscode.window.showWarningMessage(
+			'请先打开 Codex CLI 终端，并让它处于活动状态。'
+		);
+		return;
+	}
+
 	const autoSubmit = vscode.workspace
 		.getConfiguration('codex')
 		.get('autoSubmit', false);
@@ -264,6 +273,7 @@ function readWindowsClipboard() {
 
 module.exports = {
 	handleCodeBlockCopyUri,
+	sendFilePaths,
 	sendSelectedCode,
 	smartTerminalPaste,
 };

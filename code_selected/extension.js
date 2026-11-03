@@ -24,6 +24,14 @@ function activate(context) {
 			() => codex.sendSelectedCode(false)
 		),
 		vscode.commands.registerCommand(
+			'easyClaude.sendFilePath',
+			(uri, uris) => sendFilePaths(claude.sendFilePaths, uri, uris)
+		),
+		vscode.commands.registerCommand(
+			'codex.sendFilePath',
+			(uri, uris) => sendFilePaths(codex.sendFilePaths, uri, uris)
+		),
+		vscode.commands.registerCommand(
 			'codex.smartTerminalPaste',
 			() => smartTerminalPaste()
 		),
@@ -31,6 +39,26 @@ function activate(context) {
 			handleUri: (uri) => codex.handleCodeBlockCopyUri(uri),
 		})
 	);
+}
+
+function sendFilePaths(send, uri, uris) {
+	// Explorer passes the clicked item and the whole selection; the palette passes nothing.
+	const editor = vscode.window.activeTextEditor;
+	let targets = [];
+
+	if (Array.isArray(uris) && uris.length)
+		targets = uris;
+	else if (uri instanceof vscode.Uri)
+		targets = [uri];
+	else if (editor)
+		targets = [editor.document.uri];
+
+	if (!targets.length) {
+		vscode.window.showWarningMessage('请先在资源管理器中选择文件或文件夹。');
+		return;
+	}
+
+	return send(targets.map((target) => vscode.workspace.asRelativePath(target, false)));
 }
 
 function smartTerminalPaste() {

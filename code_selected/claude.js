@@ -15,6 +15,14 @@ async function sendSelectedCode(includePrefix) {
 		return;
 	}
 
+	await sendToClaude(selectionLocation(editor), includePrefix);
+}
+
+function sendFilePaths(paths) {
+	return sendToClaude(paths.map((filePath) => `@${filePath} `).join(''), false);
+}
+
+async function sendToClaude(content, includePrefix) {
 	const terminal = await findClaudeTerminal();
 	if (!terminal) {
 		vscode.window.showWarningMessage(
@@ -25,7 +33,6 @@ async function sendSelectedCode(includePrefix) {
 
 	const config = vscode.workspace.getConfiguration('easyClaude');
 	const prefix = config.get('prefix', '');
-	const content = selectionLocation(editor);
 	const message = includePrefix && prefix
 		? `${prefix}\n${content}`
 		: content;
@@ -111,5 +118,6 @@ function processName(pid) {
 }
 
 module.exports = {
+	sendFilePaths,
 	sendSelectedCode,
 };
