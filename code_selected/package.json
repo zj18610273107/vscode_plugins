@@ -93,6 +93,18 @@
       {
         "command": "codex.smartTerminalPaste",
         "title": "Codex: 终端智能粘贴"
+      },
+      {
+        "command": "codeSelected.showMenu",
+        "title": "CC: 常用命令"
+      },
+      {
+        "command": "codeSelected.selectCli",
+        "title": "CC: 选择 CLI"
+      },
+      {
+        "command": "codeSelected.selectAutoSubmit",
+        "title": "CC: 选择是否按 Enter 发送"
       }
     ],
     "keybindings": [
@@ -141,6 +153,14 @@
         {
           "command": "codex.smartTerminalPaste",
           "when": "config.codeSelected.cli == 'codex'"
+        },
+        {
+          "command": "codeSelected.selectCli",
+          "when": "false"
+        },
+        {
+          "command": "codeSelected.selectAutoSubmit",
+          "when": "false"
         }
       ],
       "explorer/context": [
