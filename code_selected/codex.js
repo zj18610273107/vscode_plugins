@@ -196,7 +196,7 @@ function sendToCodex(content, includePrefix) {
 	}
 
 	const autoSubmit = vscode.workspace
-		.getConfiguration('codex')
+		.getConfiguration('codeSelected')
 		.get('autoSubmit', false);
 	const prefix = vscode.workspace
 		.getConfiguration('codex')

@@ -36,17 +36,17 @@
             ],
             "default": "claude",
             "description": "选中代码发送到哪个 CLI，决定右键菜单、命令面板、快捷键和终端粘贴行为。"
+          },
+          "codeSelected.autoSubmit": {
+            "type": "boolean",
+            "default": false,
+            "description": "将选中的代码或路径粘贴到 Claude / Codex CLI 终端后，是否自动按回车提交。"
           }
         }
       },
       {
         "title": "Claude",
         "properties": {
-          "easyClaude.autoSubmit": {
-            "type": "boolean",
-            "default": false,
-            "description": "将选中的代码粘贴到 Claude CLI 终端后，是否自动按回车提交。"
-          },
           "easyClaude.prefix": {
             "type": "string",
             "default": "",
@@ -57,11 +57,6 @@
       {
         "title": "Codex",
         "properties": {
-          "codex.autoSubmit": {
-            "type": "boolean",
-            "default": false,
-            "description": "将选中的代码粘贴到 Codex CLI 终端后，是否自动按回车提交。"
-          },
           "codex.prefix": {
             "type": "string",
             "default": "",

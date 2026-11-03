@@ -39,7 +39,7 @@ async function sendToClaude(content, includePrefix) {
 
 	terminal.show(false);
 	pasteToTerminal(terminal, message);
-	if (config.get('autoSubmit', false))
+	if (vscode.workspace.getConfiguration('codeSelected').get('autoSubmit', false))
 		terminal.sendText('', true);
 }
 
