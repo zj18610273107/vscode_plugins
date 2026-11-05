@@ -166,12 +166,12 @@
       "explorer/context": [
         {
           "command": "easyClaude.sendFilePath",
-          "group": "6_copypath@21",
+          "group": "4_z_claude@1",
           "when": "config.codeSelected.cli == 'claude'"
         },
         {
           "command": "codex.sendFilePath",
-          "group": "6_copypath@21",
+          "group": "4_z_codex@1",
           "when": "config.codeSelected.cli == 'codex'"
         }
       ],
@@ -197,22 +197,22 @@
       "editor/context": [
         {
           "command": "easyClaude.sendSelectedCode",
-          "group": "claude@1",
+          "group": "0_z_claude@1",
           "when": "editorTextFocus && config.codeSelected.cli == 'claude'"
         },
         {
           "command": "easyClaude.sendSelectedCodeWithoutPrefix",
-          "group": "claude@2",
+          "group": "0_z_claude@2",
           "when": "editorTextFocus && config.codeSelected.cli == 'claude'"
         },
         {
           "command": "codex.sendSelectedCode",
-          "group": "codex@1",
+          "group": "0_z_codex@1",
           "when": "editorTextFocus && config.codeSelected.cli == 'codex'"
         },
         {
           "command": "codex.sendSelectedCodeWithoutPrefix",
-          "group": "codex@2",
+          "group": "0_z_codex@2",
           "when": "editorTextFocus && config.codeSelected.cli == 'codex'"
         }
       ]
