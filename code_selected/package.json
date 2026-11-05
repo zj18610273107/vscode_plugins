@@ -175,6 +175,18 @@
           "when": "config.codeSelected.cli == 'codex'"
         }
       ],
+      "editor/title/context": [
+        {
+          "command": "easyClaude.sendFilePath",
+          "group": "1_cutcopypaste@99",
+          "when": "isFileSystemResource && config.codeSelected.cli == 'claude'"
+        },
+        {
+          "command": "codex.sendFilePath",
+          "group": "1_cutcopypaste@99",
+          "when": "isFileSystemResource && config.codeSelected.cli == 'codex'"
+        }
+      ],
       "terminal/context": [
         {
           "command": "codex.smartTerminalPaste",
