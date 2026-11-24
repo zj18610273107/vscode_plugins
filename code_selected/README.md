@@ -36,10 +36,13 @@
 1. 重新加载窗口。
 2. 选择 CLI：在列表中选择 Claude 或 Codex，对应 `codeSelected.cli`。
 3. 选择是否按 Enter 发送：在列表中选择粘贴后是否按 Enter，对应 `codeSelected.autoSubmit`。
+4. 设置发送前缀：输入框预填当前 CLI 的前缀。按 `Enter` 保存，清空后保存表示不加前缀，按 `Esc` 取消。这个命令只保存设置，不会发送内容。
 
-两个设置项的选项列表会标出“当前”值。更改后，工作区设置里已有该项就更新工作区设置，否则写入用户设置。
+选择 CLI 和是否按 Enter 发送时，选项列表会标出“当前”值。更改设置时，工作区已有该项就更新工作区设置，否则写入用户设置。
 
-要添加命令，在命令面板打开 `Preferences: Open User Settings (JSON)`，加入 `codeSelected.commonCommands`。例如，保留默认三项，再加上“显示/隐藏面板”：
+也可以在设置里直接改前缀：Claude 使用 `easyClaude.prefix`，Codex 使用 `codex.prefix`。两种模式分别保存，仅在使用“带前缀”发送选中代码时生效。
+
+要添加命令，在命令面板打开 `Preferences: Open User Settings (JSON)`，编辑 `codeSelected.commonCommands`。如果已经自定义了列表，要把 `codeSelected.setPrefix` 加进去。以下示例保留所有默认项，再加上“显示/隐藏面板”：
 
 ```json
 {
@@ -47,6 +50,7 @@
     { "label": "重新加载窗口", "command": "workbench.action.reloadWindow" },
     { "label": "选择 CLI", "command": "codeSelected.selectCli" },
     { "label": "选择是否按 Enter 发送", "command": "codeSelected.selectAutoSubmit" },
+    { "label": "设置发送前缀", "command": "codeSelected.setPrefix" },
     { "label": "显示/隐藏面板", "command": "workbench.action.togglePanel" }
   ]
 }

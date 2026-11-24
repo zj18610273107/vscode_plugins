@@ -75,6 +75,10 @@
               {
                 "label": "选择是否按 Enter 发送",
                 "command": "codeSelected.selectAutoSubmit"
+              },
+              {
+                "label": "设置发送前缀",
+                "command": "codeSelected.setPrefix"
               }
             ]
           }
@@ -141,6 +145,10 @@
       {
         "command": "codeSelected.selectAutoSubmit",
         "title": "CC: 选择是否按 Enter 发送"
+      },
+      {
+        "command": "codeSelected.setPrefix",
+        "title": "CC: 设置发送前缀"
       }
     ],
     "keybindings": [
@@ -196,6 +204,10 @@
         },
         {
           "command": "codeSelected.selectAutoSubmit",
+          "when": "false"
+        },
+        {
+          "command": "codeSelected.setPrefix",
           "when": "false"
         }
       ],

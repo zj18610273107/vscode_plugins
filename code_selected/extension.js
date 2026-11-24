@@ -50,6 +50,10 @@ function activate(context) {
 			])
 		),
 		vscode.commands.registerCommand(
+			'codeSelected.setPrefix',
+			() => setPrefix()
+		),
+		vscode.commands.registerCommand(
 			'codex.smartTerminalPaste',
 			() => smartTerminalPaste()
 		),
@@ -121,12 +125,31 @@ async function pickSetting(key, placeHolder, choices) {
 	if (!picked || picked.value === current)
 		return;
 
+	await updateSetting(config, key, picked.value);
+}
+
+async function setPrefix() {
+	const cli = vscode.workspace.getConfiguration('codeSelected').get('cli', 'claude');
+	const isCodex = cli === 'codex';
+	const config = vscode.workspace.getConfiguration(isCodex ? 'codex' : 'easyClaude');
+	const current = config.get('prefix', '');
+	const prefix = await vscode.window.showInputBox({
+		title: `设置 ${isCodex ? 'Codex' : 'Claude'} 发送前缀`,
+		value: current,
+		prompt: '按 Enter 保存，留空表示不加前缀',
+	});
+
+	if (prefix !== undefined && prefix !== current)
+		await updateSetting(config, 'prefix', prefix);
+}
+
+function updateSetting(config, key, value) {
 	// Write where the effective value lives, otherwise a workspace value hides the change.
 	const target = config.inspect(key)?.workspaceValue !== undefined
 		? vscode.ConfigurationTarget.Workspace
 		: vscode.ConfigurationTarget.Global;
 
-	await config.update(key, picked.value, target);
+	return config.update(key, value, target);
 }
 
 function smartTerminalPaste() {
