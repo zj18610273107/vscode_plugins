@@ -25,6 +25,26 @@
 **沉浸式阅读**: 打开沉浸式注释翻译，会自动翻译注释并在文档中显示。支持翻译结果对照原文显示或占位显示，通过配置或快捷键`Ctrl+Shift+B`切换显示方式。
 ![Immersive](./image/Immersive.gif)
 
+**后台注释预译**：默认关闭。在受信任的工作区开启后，每个实际打开的源文件单独计时。标签打开满 10 秒才进入预译队列；未满 10 秒关闭就跳过，入队后关闭也会继续译完并缓存。不扫描整个项目，也不主动打开其他文件。匹配的注释会发给当前配置的翻译服务。悬停复用相同的缓存；未命中时仍直接按需翻译，不等后台排队。
+
+项目的 `.vscode/settings.json` 优先于用户的 `settings.json`。开关和大小限制在项目未配置时继承用户值；过滤表按规则键合并，项目只覆盖同名规则。例如用户配置 `"**/generated/": false`，要在某个项目放行，就在项目里把同一个键设为 `true`。其他用户规则仍保留。
+
+例如在项目的 `.vscode/settings.json` 中配置：
+
+```json
+{
+    "commentTranslate.pretranslate.enabled": true,
+    "commentTranslate.pretranslate.filter": {
+        "drivers/legacy.c": false,
+        "**/*.mod.c": false,
+        "**/{.git,build,vendor,generated}/": false,
+        "drivers/current.c": true
+    }
+}
+```
+
+这个例子跳过 `drivers/legacy.c`、任意层级的 `.mod.c` 文件，以及匹配目录中的所有文件。规则相对于工作区根目录；`true` 或没写就不排除，但不会覆盖另一条匹配的 `false` 规则。默认过滤表为空，不继承 `files.exclude`。未保存的文档、不支持注释解析的语言、超过 `commentTranslate.pretranslate.maxFileSizeKiB`（默认 256 KiB）的文件仍会跳过。预译一次处理一个文件，解析分段让出执行时间，未命中缓存的翻译任务至少间隔 2 秒启动，后台有新结果时先放入内存，从本批第一条新结果计时，满 30 分钟合并写盘；正常退出时补写一次尚未落盘的结果。没有新结果就不写。这些限制不作用于主动悬停。
+
 ### 翻译并替换
 插件不仅可以翻译源码中的内容，还支持快速将翻译内容替换到文档中。例如，翻译一段描述并作为变量名使用；在多语言开发场景中，翻译一段字符串并替换到文档中。
 

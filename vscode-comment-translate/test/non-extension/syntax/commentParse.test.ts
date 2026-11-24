@@ -11,6 +11,7 @@ import { Position, Uri } from "vscode";
 import { createTextDocument } from "jest-mock-vscode";
 import { getFixtureFile, mockTextMateService } from "../mocks";
 import { getConfig } from "../../../src/configuration";
+import { ICommentBlock } from "../../../src/interface";
 //   import { commentData } from "../../fixtures/comment";
 
 
@@ -105,6 +106,18 @@ describe("CommentParse TypeScript", () => {
         expect(res.tokens?.length).toEqual(3);
 
     });
+});
+
+test('background parsing yields the same comment blocks as the synchronous parser', async () => {
+    const textMateService = await mockTextMateService();
+    const grammar = await textMateService.createGrammar('typescript');
+    if (!grammar) throw new Error('TypeScript grammar unavailable');
+    const document = createTextDocument(Uri.file('comment.ts'), await getFixtureFile('comment.ts'), 'typescript');
+    const expected = new CommentParse(document, grammar).computeAllText();
+    const background = new CommentParse(document, grammar);
+    const actual: ICommentBlock[] = [];
+    for await (const block of background.computeCommentsInBackground(() => true)) actual.push(block);
+    expect(actual).toEqual(expected);
 });
 
 describe.skip("CommentParse XML", () => {

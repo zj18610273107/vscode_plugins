@@ -818,6 +818,26 @@
                         ],
                         "description": "%commentTranslate.configuration.browseMode%"
                     },
+                    "commentTranslate.pretranslate.enabled": {
+                        "type": "boolean",
+                        "scope": "resource",
+                        "default": false,
+                        "description": "%commentTranslate.configuration.pretranslateEnabled%"
+                    },
+                    "commentTranslate.pretranslate.filter": {
+                        "type": "object",
+                        "scope": "resource",
+                        "default": {},
+                        "additionalProperties": { "type": "boolean" },
+                        "description": "%commentTranslate.configuration.pretranslateFilter%"
+                    },
+                    "commentTranslate.pretranslate.maxFileSizeKiB": {
+                        "type": "integer",
+                        "scope": "resource",
+                        "minimum": 1,
+                        "default": 256,
+                        "description": "%commentTranslate.configuration.pretranslateMaxFileSize%"
+                    },
                     "commentTranslate.markdown.scopeFallback": {
                         "type": "boolean",
                         "default": true,

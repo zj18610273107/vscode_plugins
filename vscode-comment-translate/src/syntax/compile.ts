@@ -71,7 +71,12 @@ function getIgnoreRegular(languageId: string) {
     return regular;
 }
 
-export async function compileBlock(block: ICommentBlock, languageId: string, targetLanguage?: string): Promise<ITranslatedText> {
+export async function compileBlock(
+    block: ICommentBlock,
+    languageId: string,
+    targetLanguage?: string,
+    translate = autoMutualTranslate,
+): Promise<ITranslatedText> {
 
     let translatedText: string;
     let targets: string[] = [];
@@ -84,7 +89,7 @@ export async function compileBlock(block: ICommentBlock, languageId: string, tar
     if (!tokens) {
         // No tokens means select translation or single word translation, only need to produce simple results
         humanizeText = humanize(originText);
-            translatedText = await autoMutualTranslate(humanizeText || originText, { to: targetLanguage }, true);
+        translatedText = await translate(humanizeText || originText, { to: targetLanguage }, true);
     } else {
         // Tokens represent comments, strings, and need to be structured
 
@@ -131,14 +136,14 @@ export async function compileBlock(block: ICommentBlock, languageId: string, tar
             if (tokens.length === 1) {
                 humanizeText = humanize(validText);
             }
-            translatedText = await autoMutualTranslate(humanizeText || validText, { to: targetLanguage }, true);
+            translatedText = await translate(humanizeText || validText, { to: targetLanguage }, true);
 
             // Some translation services merge multiline input into fewer lines.
             // Translate each source line separately so comment formatting can be restored.
             if (validText.includes('\n') && translatedText && translatedText.split('\n').length !== validTexts.length) {
                 const sourceLines = validText.split('\n');
                 const lineTranslations = await Promise.allSettled(
-                    sourceLines.map(text => autoMutualTranslate(text, { to: targetLanguage }, true))
+                    sourceLines.map(text => translate(text, { to: targetLanguage }, true))
                 );
                 // Keep the source line when its translation fails, e.g. Bing cannot
                 // translate a bare identifier. Keep the merged translation if all fail.

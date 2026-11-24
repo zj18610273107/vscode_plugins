@@ -79,6 +79,9 @@ function isBase(scopes: string[]) {
     });
 }
 
+const BACKGROUND_SLICE_MS = 8;
+const BACKGROUND_YIELD_MS = 20;
+
 export class CommentParse {
     private _model: string[];
     private _lines: ITokenState[] = [];
@@ -318,9 +321,13 @@ export class CommentParse {
         return tokens;
     }
 
-    public getAllCommentScope({ start, end }: { start?: Position, end?: Position } = {}, checkHandle: checkScopeFunction, single: boolean = false, opts?: { skipHandle?: checkScopeFunction, ignoreHandle?: checkScopeFunction }): ICommentBlock[] | null {
-        // 遍历所以注释
-        let blocks = [];
+    private *scanCommentScopes(
+        { start, end }: { start?: Position, end?: Position },
+        checkHandle: checkScopeFunction,
+        single: boolean,
+        opts?: { skipHandle?: checkScopeFunction, ignoreHandle?: checkScopeFunction },
+        yieldBetweenLines = false,
+    ): Generator<ICommentBlock | undefined> {
         let startLine = 0;
         let endLine = this._model.length - 1;
         if (start && end) {
@@ -335,14 +342,49 @@ export class CommentParse {
                 const { scopes, startIndex } = this._posScopesParse(line, index);
                 if (scopes && checkHandle(scopes)) {
                     let block = this.commentScopeParse(new Position(line, startIndex + 1), checkHandle, single, opts);
-                    blocks.push(block);
+                    yield block;
                     line = block.range.end.line;
                     tokens1 = this._getTokensAtLine(line).tokens1;
                     index = this._posOffsetTokens(block.range.end);
                 }
             }
+            if (yieldBetweenLines) yield undefined;
+        }
+    }
+
+    public getAllCommentScope({ start, end }: { start?: Position, end?: Position } = {}, checkHandle: checkScopeFunction, single: boolean = false, opts?: { skipHandle?: checkScopeFunction, ignoreHandle?: checkScopeFunction }): ICommentBlock[] | null {
+        const blocks: ICommentBlock[] = [];
+        for (const block of this.scanCommentScopes({ start, end }, checkHandle, single, opts)) {
+            if (block) blocks.push(block);
         }
         return blocks;
+    }
+
+    private *scanBackgroundComments(): Generator<ICommentBlock | undefined> {
+        // Tokenize a line at a time so a multiline comment cannot trigger an
+        // uninterrupted run of TextMate tokenization through the whole file.
+        for (let line = 0; line < this._model.length; line++) {
+            this._parseTokensToLine(line);
+            yield undefined;
+        }
+        yield* this.scanCommentScopes({}, isComment, false, { ignoreHandle: ignoreComment, skipHandle: skipComment }, true);
+    }
+
+    public async *computeCommentsInBackground(isCurrent: () => boolean): AsyncGenerator<ICommentBlock> {
+        if (!isCurrent()) return;
+        let deadline = performance.now() + BACKGROUND_SLICE_MS;
+        for (const block of this.scanBackgroundComments()) {
+            if (!isCurrent()) return;
+            if (performance.now() >= deadline) {
+                await new Promise<void>(resolve => setTimeout(resolve, BACKGROUND_YIELD_MS));
+                if (!isCurrent()) return;
+                deadline = performance.now() + BACKGROUND_SLICE_MS;
+            }
+            if (block) {
+                yield block;
+                if (!isCurrent()) return;
+            }
+        }
     }
 
     public computeAllText(type = 'comment', range: { start?: Position, end?: Position } = {}) {

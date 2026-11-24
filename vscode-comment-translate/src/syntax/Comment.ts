@@ -31,10 +31,10 @@ export class Comment implements Disposable {
     }
 
     //缓存已匹配部分，加快hover运行时间
-    async _getCommentParse(textDocument: TextDocument) {
+    async _getCommentParse(textDocument: TextDocument, cache = true) {
         const { uri, languageId } = textDocument;
         const key = `${languageId}-${uri}`;
-        if (this._commentParseCache.has(key)) {
+        if (cache && this._commentParseCache.has(key)) {
             return this._commentParseCache.get(key);
         }
         const grammar = await this._textMateService.createGrammar(languageId);
@@ -42,7 +42,7 @@ export class Comment implements Disposable {
             return null;
         const parse = new CommentParse(textDocument, grammar);
         parse.maxLineLength = workspace.getConfiguration('editor').get('maxTokenizationLineLength', 20000) as number;
-        this._commentParseCache.set(key, parse);
+        if (cache) this._commentParseCache.set(key, parse);
         return parse;
     }
 
@@ -56,6 +56,12 @@ export class Comment implements Disposable {
         const parse = await this._getCommentParse(textDocument);
         if (!parse) return null;
         return parse.computeAllText(type, range);
+    }
+
+    async *getCommentsForPretranslation(textDocument: TextDocument, isCurrent: () => boolean): AsyncGenerator<ICommentBlock> {
+        if (!isCurrent()) return;
+        const parse = await this._getCommentParse(textDocument, false);
+        if (parse) yield* parse.computeCommentsInBackground(isCurrent);
     }
 
     async getAllScopeBlocks(textDocument: TextDocument, checkHandle: checkScopeFunction, range?: Range): Promise<ICommentBlock[] | null> {
