@@ -80,18 +80,34 @@ function sendFilePaths(send, uri, uris) {
 }
 
 async function showMenu() {
-	// The command palette sorts by recent use, so keep a fixed order here.
-	const picked = await vscode.window.showQuickPick(
-		[
-			{ label: '重新加载窗口', command: 'workbench.action.reloadWindow' },
-			{ label: '选择 CLI', command: 'codeSelected.selectCli' },
-			{ label: '选择是否按 Enter 发送', command: 'codeSelected.selectAutoSubmit' },
-		],
-		{ placeHolder: '选择要执行的命令' }
-	);
+	const commands = vscode.workspace.getConfiguration('codeSelected').get('commonCommands');
+	const items = [];
 
-	if (picked)
+	for (const entry of Array.isArray(commands) ? commands : []) {
+		if (typeof entry?.label !== 'string' || typeof entry.command !== 'string')
+			continue;
+
+		const label = entry.label.trim();
+		const command = entry.command.trim();
+		if (label && command)
+			items.push({ label, command });
+	}
+
+	if (!items.length) {
+		vscode.window.showInformationMessage('没有可用的常用命令，请检查用户设置 codeSelected.commonCommands。');
+		return;
+	}
+
+	const picked = await vscode.window.showQuickPick(items, { placeHolder: '选择要执行的命令' });
+	if (!picked)
+		return;
+
+	try {
 		await vscode.commands.executeCommand(picked.command);
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error);
+		vscode.window.showErrorMessage(`无法执行命令 ${picked.command}：${message}`);
+	}
 }
 
 async function pickSetting(key, placeHolder, choices) {

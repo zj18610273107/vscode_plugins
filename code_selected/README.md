@@ -29,13 +29,30 @@
 }
 ```
 
-不想打开设置页时，在命令面板（`Ctrl+Shift+P`）输入 `cc` 执行 `CC: 常用命令`，按固定顺序列出：
+## 常用命令
+
+在命令面板（`Ctrl+Shift+P`）输入 `cc`，执行 `CC: 常用命令`。默认按以下顺序显示：
 
 1. 重新加载窗口。
 2. 选择 CLI：在列表中选择 Claude 或 Codex，对应 `codeSelected.cli`。
 3. 选择是否按 Enter 发送：在列表中选择粘贴后是否按 Enter，对应 `codeSelected.autoSubmit`。
 
-命令面板按最近使用排序，所以这些命令统一放在 `CC: 常用命令` 的列表里，不单独出现在命令面板中。第二级列表中标有“当前”的是正在生效的选项。选择结果写入用户设置；工作区设置里已有该项时写入工作区设置。
+两个设置项的选项列表会标出“当前”值。更改后，工作区设置里已有该项就更新工作区设置，否则写入用户设置。
+
+要添加命令，在命令面板打开 `Preferences: Open User Settings (JSON)`，加入 `codeSelected.commonCommands`。例如，保留默认三项，再加上“显示/隐藏面板”：
+
+```json
+{
+  "codeSelected.commonCommands": [
+    { "label": "重新加载窗口", "command": "workbench.action.reloadWindow" },
+    { "label": "选择 CLI", "command": "codeSelected.selectCli" },
+    { "label": "选择是否按 Enter 发送", "command": "codeSelected.selectAutoSubmit" },
+    { "label": "显示/隐藏面板", "command": "workbench.action.togglePanel" }
+  ]
+}
+```
+
+这个数组会替换默认列表，按填写顺序显示。`label` 是显示名，`command` 是 VS Code 内置或扩展提供的命令 ID，不是 Shell 或 CLI 文本。可以在键盘快捷键界面（`Ctrl+K Ctrl+S`）找到目标命令，右键选择“复制命令 ID”。保存后重新打开菜单即可看到新列表，无需重载窗口。
 
 ## Claude 模式
 

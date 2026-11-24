@@ -41,6 +41,42 @@
             "type": "boolean",
             "default": false,
             "description": "将选中的代码或路径粘贴到 Claude / Codex CLI 终端后，是否自动按回车提交。"
+          },
+          "codeSelected.commonCommands": {
+            "type": "array",
+            "scope": "application",
+            "description": "CC: 常用命令菜单的完整列表，按数组顺序显示。可添加 VS Code 内置命令或扩展命令。",
+            "items": {
+              "type": "object",
+              "required": ["label", "command"],
+              "additionalProperties": false,
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "菜单中显示的名称。"
+                },
+                "command": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "要执行的 VS Code 命令 ID。"
+                }
+              }
+            },
+            "default": [
+              {
+                "label": "重新加载窗口",
+                "command": "workbench.action.reloadWindow"
+              },
+              {
+                "label": "选择 CLI",
+                "command": "codeSelected.selectCli"
+              },
+              {
+                "label": "选择是否按 Enter 发送",
+                "command": "codeSelected.selectAutoSubmit"
+              }
+            ]
           }
         }
       },
