@@ -21,7 +21,7 @@ const persistentTranslateCache = new Map<string, string>();
 let persistentCacheLoaded = false;
 let persistentCacheWrite: Promise<void> = Promise.resolve();
 let persistentCacheIndex = 0;
-const PERSISTENT_CACHE_LIMIT = 30 * 1024 * 1024;
+const PERSISTENT_CACHE_LIMIT = 300 * 1024 * 1024;
 const PERSISTENT_CACHE_FILES = 3;
 
 function persistentCachePath(index: number) {
