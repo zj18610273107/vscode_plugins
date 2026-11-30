@@ -46,6 +46,18 @@ function append(document:TextDocument, rangeList:number[]) {
   refresh();
 }
 
+function remove(document:TextDocument, rangeList:number[]) {
+  const lines = instance.linesOfDoc.get(document.uri.toString())
+  if (!lines)
+    return
+
+  rangeList.forEach((line) => {
+    lines.delete(line);
+  })
+
+  refresh();
+}
+
 function cleanAll() {
   instance.linesOfDoc.clear()
   refresh()
@@ -59,6 +71,7 @@ export function usePlaceholderCodeLensProvider() {
 
   return {
     append,
+    remove,
     cleanAll,
   }
 }

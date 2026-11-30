@@ -76,6 +76,7 @@ export async function compileBlock(
     languageId: string,
     targetLanguage?: string,
     translate = autoMutualTranslate,
+    multiLineMerge = getConfig<boolean>('multiLineMerge'),
 ): Promise<ITranslatedText> {
 
     let translatedText: string;
@@ -115,7 +116,7 @@ export async function compileBlock(
         });
 
         // When multiline merge is enabled, multiple lines in a valid string are merged into the same line.
-        if (getConfig<boolean>('multiLineMerge')) {
+        if (multiLineMerge) {
             let res = combineLine(texts);
             combined = res.combined;
             texts = res.combinedTexts;

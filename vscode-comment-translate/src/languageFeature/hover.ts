@@ -17,6 +17,7 @@ import { getMarkdownTextValue } from "../syntax/marked";
 import { ICommentBlock } from "../interface";
 import { createComment } from "../syntax/Comment";
 import { createHoverMarkdownString, createTranslationMarkdown } from "./hoverUtil";
+import { canShowBilingual, isBilingualShown } from "./bilingual";
 
 // export let shortLive = new ShortLive<string>((prev, curr) => prev === curr);
 let last: Map<string, Range> = new Map();
@@ -66,13 +67,17 @@ async function commentProvideHover(
         const translatedBlock = await compileBlock(block, document.languageId);
         const { translatedText, translateLink, humanizeText } = translatedBlock;
         range = block.range;
+        const bilingual = !selectedBlock && canShowBilingual(block)
+            ? isBilingualShown(uri, range)
+            : undefined;
         res = createHoverMarkdownString(
             translatedText,
             humanizeText,
             uri,
             range,
             document,
-            translateLink
+            translateLink,
+            bilingual
         );
     }
 

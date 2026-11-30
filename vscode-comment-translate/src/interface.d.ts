@@ -33,6 +33,8 @@ export interface ICommentBlock {
 	range: Range;
 	comment: string;
 	tokens?: ICommentToken[];
+	// Set by computeText() when the block is a comment, not a string or variable.
+	isComment?: boolean;
 }
 
 

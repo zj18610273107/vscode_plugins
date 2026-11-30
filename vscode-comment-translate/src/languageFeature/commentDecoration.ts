@@ -17,9 +17,9 @@ export class CommentDecoration {
     private _desposed: boolean = false;
     private _loadingDecoration: TextEditorDecorationType;
     private _translatedDecoration: TextEditorDecorationType | undefined;
-    private _contentDecorations: DecorationOptions[] = [];
+    protected _contentDecorations: DecorationOptions[] = [];
 
-    constructor(protected _block: ICommentBlock, private _currDocument: TextDocument, private _inplace: boolean = false) {
+    constructor(protected _block: ICommentBlock, protected _currDocument: TextDocument, private _inplace: boolean = false) {
         this._loadingDecoration = window.createTextEditorDecorationType({
             after: {
                 contentIconPath: ctx.asAbsolutePath("resources/icons/loading.svg"),

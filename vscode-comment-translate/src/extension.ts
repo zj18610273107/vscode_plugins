@@ -21,6 +21,7 @@ import { cleanupVariableCompletionByUri } from './command/replaceSelections';
 import { conciseDecorationManager } from './languageFeature/concise';
 import { registerMarkdownPreview } from './languageFeature/markdownPreview';
 import { registerCommentPretranslation } from './languageFeature/commentPretranslation';
+import { registerBilingual } from './languageFeature/bilingual';
 
 export let outputChannel = window.createOutputChannel('Comment Translate');
 
@@ -40,6 +41,7 @@ export async function activate(context: ExtensionContext) {
 
     createComment();
     registerCommands(context);
+    registerBilingual(context);
     registerHover(context, canLanguages);
     registerCompletion(context, canLanguages);
     registerChatParticipant(context);

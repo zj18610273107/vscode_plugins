@@ -35,11 +35,19 @@ export function createHoverMarkdownString(
     uri: string,
     range: Range,
     document: TextDocument,
-    translateLink: string
+    translateLink: string,
+    bilingual?: boolean
 ): { md: MarkdownString, header: MarkdownString } {
     const base64TranslatedText = Buffer.from(translatedText).toString("base64");
     const space = "&nbsp;&nbsp;";
     const separator = `${space}|${space}`;
+    // undefined: not a comment, no button. true: shown, click to hide.
+    // Hover markdown only allows color and background-color, so make it look
+    // like a button with the theme's button colors instead of a bigger icon.
+    const toggleBilingual = bilingual === undefined ? "" : `[<span style="color:var(--vscode-button-foreground);background-color:var(--vscode-button-background);">&nbsp;${bilingual ? "收起浏览" : "注释浏览"
+        }&nbsp;</span>](command:commentTranslate._toggleBilingual?${encodeURIComponent(
+            JSON.stringify({ uri, range: { start: range.start, end: range.end } })
+        )} "Toggle Line-by-line Translation")${space}`;
     const replace = `[$(replace)](command:commentTranslate._replaceRange?${encodeURIComponent(
         JSON.stringify({
             uri,
@@ -59,10 +67,11 @@ export function createHoverMarkdownString(
     const translate = `[$(sync)](command:commentTranslate.changeTranslateSource "Change translate source")`;
 
     const header = new MarkdownString(
-        `[Comment Translate]${space}${replace}${space}${combine}${space}${addSelection}${separator}${translate}${space}${translateLink}`,
+        `[Comment Translate]${space}${toggleBilingual}${replace}${space}${combine}${space}${addSelection}${separator}${translate}${space}${translateLink}`,
         true
     );
     header.isTrusted = true;
+    header.supportHtml = true;
 
     let showText = alignIndent(translatedText, range, document);
     if (humanizeText) {

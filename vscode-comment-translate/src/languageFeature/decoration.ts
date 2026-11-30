@@ -21,6 +21,7 @@ import {
     isMarkdownCodeScope,
 } from "./blockParser";
 import { CommentDecoration, MarkdownDecoration } from "./commentDecoration";
+import { reflashBilingual } from "./bilingual";
 
 class CommentDecorationManager {
     private static readonly HIDDEN_DOC_CACHE_LIMIT = 2;
@@ -430,6 +431,7 @@ class CommentDecorationManager {
         this.blockMaps.clear();
         let { cleanAll } = usePlaceholderCodeLensProvider();
         cleanAll();
+        reflashBilingual();
         this.currDocument = undefined;
         this.showBrowseCommentTranslateImpl();
     }

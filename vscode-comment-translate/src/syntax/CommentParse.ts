@@ -403,9 +403,11 @@ export class CommentParse {
         const stringHover = getConfig<boolean>('hover.string');
         const variableHover = getConfig<boolean>('hover.variable');
         if (scopes && isComment(scopes)) {
-            return this.commentScopeParse(position, isComment, false, {
+            const block = this.commentScopeParse(position, isComment, false, {
                 ignoreHandle: ignoreComment, skipHandle: skipComment
             });
+            block.isComment = true;
+            return block;
         }
         //字符串中包含 \n 等， 需要在当前行，合并连续token
         if (stringHover && scopes && isString(scopes)) {
