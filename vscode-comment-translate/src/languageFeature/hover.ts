@@ -65,7 +65,7 @@ async function commentProvideHover(
             };
         }
         const translatedBlock = await compileBlock(block, document.languageId);
-        const { translatedText, translateLink, humanizeText } = translatedBlock;
+        const { translatedText, humanizeText } = translatedBlock;
         range = block.range;
         const bilingual = !selectedBlock && canShowBilingual(block)
             ? isBilingualShown(uri, range)
@@ -76,7 +76,6 @@ async function commentProvideHover(
             uri,
             range,
             document,
-            translateLink,
             bilingual
         );
     }

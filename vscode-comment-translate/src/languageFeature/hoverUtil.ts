@@ -1,5 +1,12 @@
 import { MarkdownString, Range, TextDocument } from "vscode";
-import { getConfig } from "../configuration";
+
+// Hover markdown only allows color and background-color on a span, so make the
+// command link look like a button with the theme's button colors.
+function button(label: string, command: string, args: object, tooltip: string): string {
+    return `[<span style="color:var(--vscode-button-foreground);background-color:var(--vscode-button-background);">&nbsp;${label}&nbsp;</span>](command:${command}?${encodeURIComponent(
+        JSON.stringify(args)
+    )} "${tooltip}")`;
+}
 
 // Continuation lines carry the source indentation while the first line does
 // not (the range starts at "/*", or the translator trims it). Strip the common
@@ -35,41 +42,24 @@ export function createHoverMarkdownString(
     uri: string,
     range: Range,
     document: TextDocument,
-    translateLink: string,
     bilingual?: boolean
 ): { md: MarkdownString, header: MarkdownString } {
     const base64TranslatedText = Buffer.from(translatedText).toString("base64");
     const space = "&nbsp;&nbsp;";
-    const separator = `${space}|${space}`;
-    // undefined: not a comment, no button. true: shown, click to hide.
-    // Hover markdown only allows color and background-color, so make it look
-    // like a button with the theme's button colors instead of a bigger icon.
-    const toggleBilingual = bilingual === undefined ? "" : `[<span style="color:var(--vscode-button-foreground);background-color:var(--vscode-button-background);">&nbsp;${bilingual ? "收起浏览" : "注释浏览"
-        }&nbsp;</span>](command:commentTranslate._toggleBilingual?${encodeURIComponent(
-            JSON.stringify({ uri, range: { start: range.start, end: range.end } })
-        )} "Toggle Line-by-line Translation")${space}`;
-    const replace = `[$(replace)](command:commentTranslate._replaceRange?${encodeURIComponent(
-        JSON.stringify({
-            uri,
-            range: { start: range.start, end: range.end },
-            text: base64TranslatedText,
-        })
-    )} "Replace")`;
-    const multiLine = getConfig<boolean>("multiLineMerge");
-    const combine = `[$(${multiLine ? "selection" : "remove"
-        })](command:commentTranslate._toggleMultiLineMerge "Toggle Combine Multi Line")`;
-
     // bugfix: JSON.stringify Range会变成数组。 传到下游会有问题。
-    const addSelection = `[$(heart)](command:commentTranslate._addSelection?${encodeURIComponent(
-        JSON.stringify({ range: { start: range.start, end: range.end } })
-    )} "Add Selection")`;
+    const rangeArg = { start: range.start, end: range.end };
 
-    const translate = `[$(sync)](command:commentTranslate.changeTranslateSource "Change translate source")`;
+    const buttons: string[] = [];
+    // undefined: not a comment, no button. true: shown, click to hide.
+    if (bilingual !== undefined) {
+        buttons.push(button(bilingual ? "收起浏览" : "注释浏览", "commentTranslate._toggleBilingual",
+            { uri, range: rangeArg }, "Toggle Line-by-line Translation"));
+    }
+    buttons.push(button("选中", "commentTranslate._addSelection", { range: rangeArg }, "Add Selection"));
+    buttons.push(button("替换", "commentTranslate._replaceRange",
+        { uri, range: rangeArg, text: base64TranslatedText }, "Replace"));
 
-    const header = new MarkdownString(
-        `[Comment Translate]${space}${toggleBilingual}${replace}${space}${combine}${space}${addSelection}${separator}${translate}${space}${translateLink}`,
-        true
-    );
+    const header = new MarkdownString(buttons.join(space));
     header.isTrusted = true;
     header.supportHtml = true;
 

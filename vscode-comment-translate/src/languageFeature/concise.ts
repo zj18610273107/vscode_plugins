@@ -78,8 +78,7 @@ class ConciseDecorationManager {
                     cached.result.humanizeText,
                     uri,
                     block.range,
-                    editor.document,
-                    cached.result.translateLink
+                    editor.document
                 );
             } else {
                 const result = await compileBlock(block, editor.document.languageId);
@@ -89,8 +88,7 @@ class ConciseDecorationManager {
                     result.humanizeText,
                     uri,
                     block.range,
-                    editor.document,
-                    result.translateLink
+                    editor.document
                 );
             }
 
