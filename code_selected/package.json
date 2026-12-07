@@ -1,7 +1,7 @@
 {
   "name": "codex-code-selected",
-  "displayName": "Code Selected (Claude / Codex)",
-  "description": "Send selected code to Claude Code CLI or Codex CLI running in the VS Code terminal",
+  "displayName": "Code Selected (Claude)",
+  "description": "Send selected code to Claude Code CLI running in the VS Code terminal",
   "version": "0.2.0",
   "publisher": "codex-publisher",
   "license": "MIT",
@@ -24,23 +24,10 @@
       {
         "title": "选中代码发送",
         "properties": {
-          "codeSelected.cli": {
-            "type": "string",
-            "enum": [
-              "claude",
-              "codex"
-            ],
-            "enumDescriptions": [
-              "Claude Code CLI：发送 @路径#L行号 引用，终端粘贴使用 VS Code 原生行为。",
-              "Codex CLI：发送路径:行号或原始代码，终端 Ctrl+V 支持粘贴图片。"
-            ],
-            "default": "claude",
-            "description": "选中代码发送到哪个 CLI，决定右键菜单、命令面板、快捷键和终端粘贴行为。"
-          },
           "codeSelected.autoSubmit": {
             "type": "boolean",
             "default": false,
-            "description": "将选中的代码或路径粘贴到 Claude / Codex CLI 终端后，是否自动按回车提交。"
+            "description": "将选中代码的位置或路径粘贴到 Claude CLI 终端后，是否自动按回车提交。"
           },
           "codeSelected.commonCommands": {
             "type": "array",
@@ -69,10 +56,6 @@
                 "command": "workbench.action.reloadWindow"
               },
               {
-                "label": "选择 CLI",
-                "command": "codeSelected.selectCli"
-              },
-              {
                 "label": "选择是否按 Enter 发送",
                 "command": "codeSelected.selectAutoSubmit"
               },
@@ -93,16 +76,6 @@
             "description": "发送选中代码位置时添加的前缀。前缀非空时，会在前缀后换行再附加路径和行号。"
           }
         }
-      },
-      {
-        "title": "Codex",
-        "properties": {
-          "codex.prefix": {
-            "type": "string",
-            "default": "",
-            "description": "发送选中代码时添加的前缀。前缀非空时，会在前缀后换行再附加原始代码。"
-          }
-        }
       }
     ],
     "commands": [
@@ -119,28 +92,8 @@
         "title": "Claude: 发送路径到 CLI"
       },
       {
-        "command": "codex.sendSelectedCode",
-        "title": "Codex: 发送选中代码到 CLI（带前缀）"
-      },
-      {
-        "command": "codex.sendSelectedCodeWithoutPrefix",
-        "title": "Codex: 发送选中代码到 CLI（不带前缀）"
-      },
-      {
-        "command": "codex.sendFilePath",
-        "title": "Codex: 发送路径到 CLI"
-      },
-      {
-        "command": "codex.smartTerminalPaste",
-        "title": "Codex: 终端智能粘贴"
-      },
-      {
         "command": "codeSelected.showMenu",
         "title": "CC: 常用命令"
-      },
-      {
-        "command": "codeSelected.selectCli",
-        "title": "CC: 选择 CLI"
       },
       {
         "command": "codeSelected.selectAutoSubmit",
@@ -155,53 +108,11 @@
       {
         "command": "easyClaude.sendSelectedCode",
         "key": "ctrl+alt+l",
-        "when": "editorTextFocus && config.codeSelected.cli == 'claude'"
-      },
-      {
-        "command": "codex.sendSelectedCode",
-        "key": "ctrl+alt+c",
-        "when": "editorTextFocus && config.codeSelected.cli == 'codex'"
-      },
-      {
-        "command": "codex.smartTerminalPaste",
-        "key": "ctrl+v",
-        "when": "terminalFocus && config.codeSelected.cli == 'codex'"
+        "when": "editorTextFocus"
       }
     ],
     "menus": {
       "commandPalette": [
-        {
-          "command": "easyClaude.sendSelectedCode",
-          "when": "config.codeSelected.cli == 'claude'"
-        },
-        {
-          "command": "easyClaude.sendSelectedCodeWithoutPrefix",
-          "when": "config.codeSelected.cli == 'claude'"
-        },
-        {
-          "command": "easyClaude.sendFilePath",
-          "when": "config.codeSelected.cli == 'claude'"
-        },
-        {
-          "command": "codex.sendSelectedCode",
-          "when": "config.codeSelected.cli == 'codex'"
-        },
-        {
-          "command": "codex.sendSelectedCodeWithoutPrefix",
-          "when": "config.codeSelected.cli == 'codex'"
-        },
-        {
-          "command": "codex.sendFilePath",
-          "when": "config.codeSelected.cli == 'codex'"
-        },
-        {
-          "command": "codex.smartTerminalPaste",
-          "when": "config.codeSelected.cli == 'codex'"
-        },
-        {
-          "command": "codeSelected.selectCli",
-          "when": "false"
-        },
         {
           "command": "codeSelected.selectAutoSubmit",
           "when": "false"
@@ -214,54 +125,26 @@
       "explorer/context": [
         {
           "command": "easyClaude.sendFilePath",
-          "group": "4_z_claude@1",
-          "when": "config.codeSelected.cli == 'claude'"
-        },
-        {
-          "command": "codex.sendFilePath",
-          "group": "4_z_codex@1",
-          "when": "config.codeSelected.cli == 'codex'"
+          "group": "4_z_claude@1"
         }
       ],
       "editor/title/context": [
         {
           "command": "easyClaude.sendFilePath",
           "group": "1_cutcopypaste@99",
-          "when": "isFileSystemResource && config.codeSelected.cli == 'claude'"
-        },
-        {
-          "command": "codex.sendFilePath",
-          "group": "1_cutcopypaste@99",
-          "when": "isFileSystemResource && config.codeSelected.cli == 'codex'"
-        }
-      ],
-      "terminal/context": [
-        {
-          "command": "codex.smartTerminalPaste",
-          "group": "navigation@1",
-          "when": "terminalFocus && config.codeSelected.cli == 'codex'"
+          "when": "isFileSystemResource"
         }
       ],
       "editor/context": [
         {
           "command": "easyClaude.sendSelectedCode",
           "group": "0_z_claude@1",
-          "when": "editorTextFocus && config.codeSelected.cli == 'claude'"
+          "when": "editorTextFocus"
         },
         {
           "command": "easyClaude.sendSelectedCodeWithoutPrefix",
           "group": "0_z_claude@2",
-          "when": "editorTextFocus && config.codeSelected.cli == 'claude'"
-        },
-        {
-          "command": "codex.sendSelectedCode",
-          "group": "0_z_codex@1",
-          "when": "editorTextFocus && config.codeSelected.cli == 'codex'"
-        },
-        {
-          "command": "codex.sendSelectedCodeWithoutPrefix",
-          "group": "0_z_codex@2",
-          "when": "editorTextFocus && config.codeSelected.cli == 'codex'"
+          "when": "editorTextFocus"
         }
       ]
     }

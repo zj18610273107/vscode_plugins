@@ -3,7 +3,7 @@
 #include <string.h>
 
 /*
- * test_sample.c — 选中这段代码，右键 "Codex: Send Selected Code to CLI"
+ * test_sample.c — 选中这段代码，右键 "Claude: 发送选中代码到 CLI（带前缀）"
  * 输入提示词试试效果，例如：Explain this code 或 Find bugs
  */
 

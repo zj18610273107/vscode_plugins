@@ -1,6 +1,5 @@
 const vscode = require('vscode');
 const claude = require('./claude');
-const codex = require('./codex');
 
 /**
  * @param {vscode.ExtensionContext} context
@@ -16,31 +15,12 @@ function activate(context) {
 			() => claude.sendSelectedCode(false)
 		),
 		vscode.commands.registerCommand(
-			'codex.sendSelectedCode',
-			() => codex.sendSelectedCode(true)
-		),
-		vscode.commands.registerCommand(
-			'codex.sendSelectedCodeWithoutPrefix',
-			() => codex.sendSelectedCode(false)
-		),
-		vscode.commands.registerCommand(
 			'easyClaude.sendFilePath',
 			(uri, uris) => sendFilePaths(claude.sendFilePaths, uri, uris)
 		),
 		vscode.commands.registerCommand(
-			'codex.sendFilePath',
-			(uri, uris) => sendFilePaths(codex.sendFilePaths, uri, uris)
-		),
-		vscode.commands.registerCommand(
 			'codeSelected.showMenu',
 			() => showMenu()
-		),
-		vscode.commands.registerCommand(
-			'codeSelected.selectCli',
-			() => pickSetting('cli', '选择发送到哪个 CLI', [
-				{ label: 'Claude', value: 'claude' },
-				{ label: 'Codex', value: 'codex' },
-			])
 		),
 		vscode.commands.registerCommand(
 			'codeSelected.selectAutoSubmit',
@@ -52,14 +32,7 @@ function activate(context) {
 		vscode.commands.registerCommand(
 			'codeSelected.setPrefix',
 			() => setPrefix()
-		),
-		vscode.commands.registerCommand(
-			'codex.smartTerminalPaste',
-			() => smartTerminalPaste()
-		),
-		vscode.window.registerUriHandler({
-			handleUri: (uri) => codex.handleCodeBlockCopyUri(uri),
-		})
+		)
 	);
 }
 
@@ -129,12 +102,10 @@ async function pickSetting(key, placeHolder, choices) {
 }
 
 async function setPrefix() {
-	const cli = vscode.workspace.getConfiguration('codeSelected').get('cli', 'claude');
-	const isCodex = cli === 'codex';
-	const config = vscode.workspace.getConfiguration(isCodex ? 'codex' : 'easyClaude');
+	const config = vscode.workspace.getConfiguration('easyClaude');
 	const current = config.get('prefix', '');
 	const prefix = await vscode.window.showInputBox({
-		title: `设置 ${isCodex ? 'Codex' : 'Claude'} 发送前缀`,
+		title: '设置 Claude 发送前缀',
 		value: current,
 		prompt: '按 Enter 保存，留空表示不加前缀',
 	});
@@ -150,14 +121,6 @@ function updateSetting(config, key, value) {
 		: vscode.ConfigurationTarget.Global;
 
 	return config.update(key, value, target);
-}
-
-function smartTerminalPaste() {
-	// User keybindings ignore the contributed when clause, so check the mode here too.
-	if (vscode.workspace.getConfiguration('codeSelected').get('cli', 'claude') !== 'codex')
-		return vscode.commands.executeCommand('workbench.action.terminal.paste');
-
-	return codex.smartTerminalPaste();
 }
 
 function deactivate() {}
