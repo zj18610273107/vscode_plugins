@@ -56,8 +56,11 @@ function selectionLocation(editor) {
 		? selection.end.line
 		: selection.end.line + 1;
 	const lines = startLine === endLine ? `${startLine}` : `${startLine}-${endLine}`;
+	// Text selected inside one line names the part of the line meant, e.g. a symbol.
+	const text = selection.isSingleLine ? document.getText(selection).trim() : '';
+	const selected = text ? `\`${text}\` ` : '';
 
-	return `@${relativePath.replace(/\\/g, '/')}#L${lines} `;
+	return `@${relativePath.replace(/\\/g, '/')}#L${lines} ${selected}`;
 }
 
 function pasteToTerminal(terminal, text) {
