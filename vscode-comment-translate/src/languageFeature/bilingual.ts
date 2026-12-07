@@ -1,8 +1,12 @@
 import {
+    CodeLens,
     commands,
+    EventEmitter,
     ExtensionContext,
+    languages,
     Position,
     Range,
+    TextDocument,
     TextDocumentContentChangeEvent,
     window,
     workspace,
@@ -30,6 +34,7 @@ class BilingualDecoration extends CommentDecoration {
 
 // Shown blocks, keyed by `${uri}~${start line}`.
 const shownBlocks = new Map<string, BilingualDecoration>();
+const codeLensChanged = new EventEmitter<void>();
 
 function blockKey(uri: string, line: number) {
     return `${uri}~${line}`;
@@ -46,6 +51,7 @@ export function isBilingualShown(uri: string, range: Range): boolean {
 function hide(key: string) {
     shownBlocks.get(key)?.dispose();
     shownBlocks.delete(key);
+    codeLensChanged.fire();
 }
 
 function hideBlocks(uri: string, filter: (decoration: BilingualDecoration) => boolean = () => true) {
@@ -84,6 +90,25 @@ async function toggleBilingual({ uri, range }: { uri: string, range: Range }) {
     // Clicked twice while parsing: the first click already shows it.
     if (!block || !canShowBilingual(block) || shownBlocks.has(key)) return;
     shownBlocks.set(key, new BilingualDecoration(block, document));
+    codeLensChanged.fire();
+}
+
+// A clickable "收起浏览" above each shown block, so it can be hidden without
+// opening the hover again. Not below it: that place may hold the last line's
+// translation, and the code right after the block would touch the button.
+function provideHideCodeLenses(document: TextDocument): CodeLens[] {
+    const uri = document.uri.toString();
+    const lenses: CodeLens[] = [];
+    shownBlocks.forEach((decoration, key) => {
+        if (!key.startsWith(`${uri}~`)) return;
+        const { range } = decoration.block;
+        lenses.push(new CodeLens(new Range(range.start, range.start), {
+            title: "收起浏览",
+            command: "commentTranslate._toggleBilingual",
+            arguments: [{ uri, range }],
+        }));
+    });
+    return lenses;
 }
 
 // Set the decorations and placeholder lines again, e.g. after the browse mode
@@ -95,6 +120,10 @@ export function reflashBilingual() {
 export function registerBilingual(context: ExtensionContext) {
     context.subscriptions.push(
         commands.registerCommand("commentTranslate._toggleBilingual", toggleBilingual),
+        languages.registerCodeLensProvider({ scheme: "file" }, {
+            onDidChangeCodeLenses: codeLensChanged.event,
+            provideCodeLenses: provideHideCodeLenses,
+        }),
         // A hidden editor loses its decorations; set them again when it shows up.
         window.onDidChangeVisibleTextEditors(reflashBilingual),
         workspace.onDidChangeTextDocument((e) => {
