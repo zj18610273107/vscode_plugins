@@ -111,9 +111,8 @@ function provideHideCodeLenses(document: TextDocument): CodeLens[] {
     return lenses;
 }
 
-// Set the decorations and placeholder lines again, e.g. after the browse mode
-// cleared all placeholder lines.
-export function reflashBilingual() {
+// Set the decorations and placeholder lines again.
+function reflashBilingual() {
     shownBlocks.forEach((decoration) => decoration.reflash());
 }
 

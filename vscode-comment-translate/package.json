@@ -112,28 +112,6 @@
                 "category": "Comment Translate"
             },
             {
-                "command": "commentTranslate.toggleBrowseMode",
-                "title": "%commentTranslate.command.toggleBrowseMode%",
-                "category": "Comment Translate"
-            },
-            {
-                "command": "commentTranslate.toggleDocumentBrowseMode",
-                "title": "%commentTranslate.command.toggleDocumentBrowseMode%",
-                "category": "Comment Translate"
-            },
-            {
-                "command": "commentTranslate.openDocumentBrowseMode",
-                "title": "%commentTranslate.command.openDocumentBrowseMode%",
-                "icon": "$(eye-closed)",
-                "category": "Comment Translate"
-            },
-            {
-                "command": "commentTranslate.closeDocumentBrowseMode",
-                "title": "%commentTranslate.command.closeDocumentBrowseMode%",
-                "icon": "$(eye)",
-                "category": "Comment Translate"
-            },
-            {
                 "command": "commentTranslate.replaceSelections",
                 "title": "%commentTranslate.command.replaceSelections%",
                 "category": "Comment Translate"
@@ -179,16 +157,6 @@
                 "when": "editorHasSelection",
                 "mac": "ctrl+shift+t",
                 "key": "alt+shift+t"
-            },
-            {
-                "command": "commentTranslate.toggleDocumentBrowseMode",
-                "key": "alt+shift+z",
-                "mac": "ctrl+shift+z"
-            },
-            {
-                "command": "commentTranslate.toggleBrowseMode",
-                "key": "alt+shift+b",
-                "mac": "ctrl+shift+b"
             }
         ],
         "submenus": [
@@ -204,14 +172,6 @@
                     "when": "resourceLangId == markdown || resourceLangId == prompt || resourceLangId == instructions || resourceLangId == chatagent || resourceLangId == skill"
                 },
                 {
-                    "command": "commentTranslate.openDocumentBrowseMode",
-                    "when": "false"
-                },
-                {
-                    "command": "commentTranslate.closeDocumentBrowseMode",
-                    "when": "false"
-                },
-                {
                     "command": "commentTranslate.translateForCopilotChat",
                     "when": "github.copilot.activated"
                 },
@@ -224,16 +184,6 @@
                 {
                     "command": "commentTranslate.openMarkdownTranslatePreview",
                     "when": "resourceLangId == markdown || resourceLangId == prompt || resourceLangId == instructions || resourceLangId == chatagent || resourceLangId == skill",
-                    "group": "navigation"
-                },
-                {
-                    "command": "commentTranslate.openDocumentBrowseMode",
-                    "when": "!commentTranslate.ultimatelyBrowseEnable && config.commentTranslate.hover.enabled && resourceLangId in commentTranslate.canLanguages",
-                    "group": "navigation"
-                },
-                {
-                    "command": "commentTranslate.closeDocumentBrowseMode",
-                    "when": "commentTranslate.ultimatelyBrowseEnable && config.commentTranslate.hover.enabled && resourceLangId in commentTranslate.canLanguages",
                     "group": "navigation"
                 }
             ],
@@ -803,20 +753,6 @@
                         "default": true,
                         "order": 21,
                         "description": "%commentTranslate.configuration.openHover%"
-                    },
-                    "commentTranslate.browse.enabled": {
-                        "type": "boolean",
-                        "default": false,
-                        "description": "%commentTranslate.configuration.browseEnabled%"
-                    },
-                    "commentTranslate.browse.mode": {
-                        "type": "string",
-                        "default": "contrast",
-                        "enum": [
-                            "contrast",
-                            "inplace"
-                        ],
-                        "description": "%commentTranslate.configuration.browseMode%"
                     },
                     "commentTranslate.pretranslate.enabled": {
                         "type": "boolean",

@@ -1,7 +1,6 @@
 import { window } from "vscode";
 import { getConfiguration, selectTargetLanguage, selectTranslateSource } from "../configuration";
 import { outputChannel } from "../extension";
-import { commentDecorationManager } from "../languageFeature/decoration";
 import { translateExtensionProvider } from "../translate/manager";
 
 // 更改目标语言命令
@@ -44,16 +43,4 @@ export async function toggleEnableHover() {
 
 export async function openOutputPannel() {
     outputChannel.show(true);
-}
-
-export async function toggleBrowseMode() {
-    let configuration = getConfiguration();
-    let origin = await configuration.get<string>('browse.mode');
-    let targetMode = origin === 'contrast' ? 'inplace' : 'contrast';
-
-    await configuration.update('browse.mode', targetMode);
-}
-
-export async function toggleTempBrowseMode() {
-    commentDecorationManager.toggleBrowseCommentTranslate();
 }

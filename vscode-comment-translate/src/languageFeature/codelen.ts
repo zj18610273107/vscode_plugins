@@ -58,11 +58,6 @@ function remove(document:TextDocument, rangeList:number[]) {
   refresh();
 }
 
-function cleanAll() {
-  instance.linesOfDoc.clear()
-  refresh()
-}
-
 export function usePlaceholderCodeLensProvider() {
   if (!instance) {
     instance = new PlaceholderCodeLensProvider()
@@ -72,6 +67,5 @@ export function usePlaceholderCodeLensProvider() {
   return {
     append,
     remove,
-    cleanAll,
   }
 }

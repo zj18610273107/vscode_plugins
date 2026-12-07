@@ -1,5 +1,5 @@
 import { commands, ExtensionContext } from "vscode";
-import { changeTargetLanguage, changeTranslateSource, openOutputPannel, toggleBrowseMode, toggleEnableHover, toggleMultiLineMerge, toggleTempBrowseMode } from "./changeTargetLanguage";
+import { changeTargetLanguage, changeTranslateSource, openOutputPannel, toggleEnableHover, toggleMultiLineMerge } from "./changeTargetLanguage";
 import { quickTranslationCommand, selectAllComment, selectAllText, translateAllComment, translateAllText, translateTerminalForCopilotChatCommand } from "./file";
 import { nameVariableCommand, replaceRange, replaceSelections } from "./replaceSelections";
 import { addSelection, clipboard, selectLastHover } from "./select";
@@ -19,10 +19,6 @@ export function registerCommands(context: ExtensionContext) {
         commands.registerCommand('commentTranslate.changeTranslateSource', changeTranslateSource),
         commands.registerCommand('commentTranslate._openOutputPannel', openOutputPannel),
         commands.registerCommand('commentTranslate.toggleEnableHover', toggleEnableHover),
-        commands.registerCommand('commentTranslate.toggleBrowseMode', toggleBrowseMode), // add keyboard
-        commands.registerCommand('commentTranslate.toggleDocumentBrowseMode', toggleTempBrowseMode), // add keyboard & add context
-        commands.registerCommand('commentTranslate.openDocumentBrowseMode', toggleTempBrowseMode), // add keyboard & add context
-        commands.registerCommand('commentTranslate.closeDocumentBrowseMode', toggleTempBrowseMode), // add keyboard & add context
         commands.registerCommand('commentTranslate.changeTargetLanguage', changeTargetLanguage),
         commands.registerCommand('commentTranslate.translateForCopilotChat', quickTranslationCommand), // add context
         commands.registerCommand('commentTranslate.translateTerminalForCopilotChat', translateTerminalForCopilotChatCommand),

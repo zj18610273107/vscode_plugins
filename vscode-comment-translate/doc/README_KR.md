@@ -74,7 +74,6 @@
 * `commentTranslate.targetLanguage`: 번역 대상 언어, 설정이 없으면 vscode 로컬 언어를 사용합니다. (상태를 통해 빠르게 설정 가능)
 * `commentTranslate.source`: 번역 서비스 소스 설정. 명령을 통해 설정 완료를 권장합니다. 플러그인 확장 번역 서비스 소스를 지원합니다. [예시](https://github.com/intellism/deepl-translate)
 * `commentTranslate.maxTranslationLength`: 최대 번역 길이 설정. 너무 긴 문자 번역으로 인한 과도한 요금 문제를 피하기 위해 설정합니다.
-* `commentTranslate.browse.enabled`: 프로젝트 몰입형 브라우징 번역 기능 켜기/끄기
 * `commentTranslate.markdown.scopeFallback`: Markdown fenced code 감지 후 TextMate scope 폴백 매칭 켜기/끄기
 * `commentTranslate.googleTranslate.mirror`: 국내 서비스 접근 불가 문제를 해결합니다. [문서](https://hcfy.app/blog/2022/09/28/ggg#%E6%96%B9%E6%A1%88-c%E4%BD%BF%E7%94%A8%E9%95%9C%E5%83%8F%E5%9C%B0%E5%9D%80%E6%9C%80%E7%AE%80%E5%8D%95)
 

@@ -12,7 +12,6 @@ import { registerHover } from './languageFeature/hover';
 import { AliTranslate } from './plugin/translateAli';
 import { ITranslateRegistry } from 'comment-translate-manager';
 import { createComment } from './syntax/Comment';
-import { commentDecorationManager } from './languageFeature/decoration';
 import { getCanLanguageIds } from './util/ext';
 import { registerCompletion } from './languageFeature/completion';
 import { finishPretranslationCache, getUserLanguage, initTranslate } from './translate/manager';
@@ -50,7 +49,6 @@ export async function activate(context: ExtensionContext) {
     commentPretranslation = registerCommentPretranslation(canLanguages, outputChannel);
     context.subscriptions.push(commentPretranslation);
 
-    context.subscriptions.push(...commentDecorationManager.showBrowseCommentTranslate(canLanguages));
     context.subscriptions.push(workspace.onDidCloseTextDocument((doc) => {
         cleanupVariableCompletionByUri(doc.uri.toString());
     }));

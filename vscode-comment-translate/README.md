@@ -78,7 +78,6 @@ Third-party translation services can be found by searching for `@tag:translateSo
 * `commentTranslate.targetLanguage`: Translation target language, uses the local VSCode language if not set (quickly set through status)
 * `commentTranslate.source`: Translation service source configuration. It is recommended to set it through commands. Supports plugin extensions for translation service sources. [example](https://github.com/intellism/deepl-translate)
 * `commentTranslate.maxTranslationLength`: Maximum translation length configuration to avoid excessive charges for long character translations
-* `commentTranslate.browse.enabled`: Enable/disable project immersive browsing translation function
 * `commentTranslate.markdown.scopeFallback`: Enable/disable TextMate scope fallback after Markdown fenced-code detection
 * `commentTranslate.googleTranslate.mirror`: Resolves the issue of domestic services being inaccessible. [Documentation](https://hcfy.app/blog/2022/09/28/ggg#%E6%96%B9%E6%A1%88-c%E4%BD%BF%E7%94%A8%E9%95%9C%E5%83%8F%E5%9C%B0%E5%9D%80%E6%9C%80%E7%AE%80%E5%8D%95)
 
