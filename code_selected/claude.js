@@ -6,6 +6,8 @@ const BRACKETED_PASTE_START = '\u001b[200~';
 const BRACKETED_PASTE_END = '\u001b[201~';
 const CLAUDE_PROCESS_NAME = 'claude';
 const MAX_PROCESS_DEPTH = 3;
+// Documents showing a file at a git revision, with the ref in the query.
+const REVISION_SCHEMES = ['git', 'gitlens'];
 
 async function sendSelectedCode(includePrefix) {
 	const editor = vscode.window.activeTextEditor;
@@ -18,8 +20,21 @@ async function sendSelectedCode(includePrefix) {
 	await sendToClaude(selectionLocation(editor), includePrefix);
 }
 
-function sendFilePaths(paths) {
-	return sendToClaude(paths.map((filePath) => `@${filePath} `).join(''), false);
+function sendFilePaths(uris) {
+	return sendToClaude(uris.map(fileReference).join(''), false);
+}
+
+// `@path` for a plain file, `ref:path` for a file at a git revision.
+function fileReference(uri) {
+	const ref = revisionOf(uri);
+
+	if (ref === undefined)
+		return `@${vscode.workspace.asRelativePath(uri, false)} `;
+
+	// A revision URI never matches a workspace folder; use the file it shows.
+	const file = vscode.Uri.file(uri.fsPath);
+
+	return `${ref}:${vscode.workspace.asRelativePath(file, false)} `;
 }
 
 async function sendToClaude(content, includePrefix) {
@@ -46,7 +61,12 @@ async function sendToClaude(content, includePrefix) {
 function selectionLocation(editor) {
 	const document = editor.document;
 	const selection = editor.selection;
-	const workspaceFolder = vscode.workspace.getWorkspaceFolder(document.uri);
+	const ref = revisionOf(document.uri);
+	// A revision URI never matches a workspace folder; use the file it shows.
+	const fileUri = ref === undefined
+		? document.uri
+		: vscode.Uri.file(document.fileName);
+	const workspaceFolder = vscode.workspace.getWorkspaceFolder(fileUri);
 	const relativePath = workspaceFolder
 		? path.relative(workspaceFolder.uri.fsPath, document.fileName)
 		: document.fileName;
@@ -60,7 +80,28 @@ function selectionLocation(editor) {
 	const text = selection.isSingleLine ? document.getText(selection).trim() : '';
 	const selected = text ? `\`${text}\` ` : '';
 
-	return `@${relativePath.replace(/\\/g, '/')}#L${lines} ${selected}`;
+	const file = relativePath.replace(/\\/g, '/');
+
+	// @ makes the CLI attach the working tree copy, wrong for a revision.
+	if (ref !== undefined)
+		return `${ref}:${file}#L${lines} ${selected}`;
+
+	return `@${file}#L${lines} ${selected}`;
+}
+
+// Returns the ref the document shows, or undefined for a plain file.
+function revisionOf(uri) {
+	if (!REVISION_SCHEMES.includes(uri.scheme))
+		return undefined;
+
+	try {
+		const ref = JSON.parse(uri.query).ref;
+
+		// Built-in git names the index '' or '~'; `git show :path` reads it.
+		return ref === '~' ? '' : ref;
+	} catch (_error) {
+		return undefined;
+	}
 }
 
 function pasteToTerminal(terminal, text) {

@@ -53,7 +53,7 @@ function sendFilePaths(send, uri, uris) {
 		return;
 	}
 
-	return send(targets.map((target) => vscode.workspace.asRelativePath(target, false)));
+	return send(targets);
 }
 
 async function showMenu() {
