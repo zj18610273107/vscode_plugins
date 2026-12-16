@@ -1,4 +1,6 @@
 const vscode = require('vscode');
+const path = require('path');
+const { execFile } = require('child_process');
 const claude = require('./claude');
 
 /**
@@ -17,6 +19,10 @@ function activate(context) {
 		vscode.commands.registerCommand(
 			'easyClaude.sendFilePath',
 			(uri, uris) => sendFilePaths(claude.sendFilePaths, uri, uris)
+		),
+		vscode.commands.registerCommand(
+			'codeSelected.copyCommitId',
+			(uri) => copyCommitId(uri)
 		),
 		vscode.commands.registerCommand(
 			'codeSelected.showMenu',
@@ -54,6 +60,36 @@ function sendFilePaths(send, uri, uris) {
 	}
 
 	return send(targets);
+}
+
+async function copyCommitId(uri) {
+	// The context menu passes the clicked side; the palette passes nothing.
+	const target = uri instanceof vscode.Uri
+		? uri
+		: vscode.window.activeTextEditor?.document.uri;
+	const ref = target ? claude.revisionOf(target) : undefined;
+
+	// The index ('') and merge stages (':1') are not commits.
+	if (!ref || ref.startsWith(':')) {
+		vscode.window.showWarningMessage(
+			'当前不是某个提交里的版本，没有提交号。');
+		return;
+	}
+
+	const id = await commitId(ref, path.dirname(target.fsPath));
+
+	await vscode.env.clipboard.writeText(id);
+	vscode.window.setStatusBarMessage(`已复制提交号 ${id}`, 3000);
+}
+
+// Resolves refs such as `a284be9^` to a short commit id; falls back to ref.
+function commitId(ref, cwd) {
+	const args = ['rev-parse', '--short', `${ref}^{commit}`];
+
+	return new Promise((resolve) => {
+		execFile('git', args, { cwd }, (error, stdout) =>
+			resolve(error ? ref : stdout.trim()));
+	});
 }
 
 async function showMenu() {

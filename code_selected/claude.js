@@ -162,6 +162,7 @@ function processName(pid) {
 }
 
 module.exports = {
+	revisionOf,
 	sendFilePaths,
 	sendSelectedCode,
 };
