@@ -145,6 +145,11 @@
           "command": "easyClaude.sendSelectedCodeWithoutPrefix",
           "group": "0_z_claude@2",
           "when": "editorTextFocus"
+        },
+        {
+          "command": "easyClaude.sendFilePath",
+          "group": "0_z_claude@3",
+          "when": "editorTextFocus"
         }
       ]
     }
