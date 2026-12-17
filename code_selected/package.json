@@ -143,12 +143,12 @@
         {
           "command": "codeSelected.copyCommitId",
           "group": "0_z_claude@1",
-          "when": "editorTextFocus"
+          "when": "editorTextFocus && (isInDiffEditor || resourceScheme == git || resourceScheme == gitlens)"
         },
         {
           "command": "easyClaude.sendFilePath",
           "group": "0_z_claude@2",
-          "when": "editorTextFocus"
+          "when": "editorTextFocus && (isInDiffEditor || resourceScheme == git || resourceScheme == gitlens)"
         },
         {
           "command": "easyClaude.sendSelectedCode",
