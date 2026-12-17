@@ -5,6 +5,12 @@ import {
 } from "comment-translate-manager";
 const { translate } = require("bing-translate-api");
 
+// bing-translate-api 2.x sends an Edge UA ("Edg/..."), which Bing now
+// rejects with 403. Upstream v4.3.1 fixed it by dropping the Edge token.
+const USER_AGENT =
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
+    "(KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
+
 //免费API https://github.com/Selection-Translator/translation.js/tree/master/src
 export class BingTranslate extends BaseTranslate {
     override readonly maxLen = 1000;
@@ -12,7 +18,8 @@ export class BingTranslate extends BaseTranslate {
         content: string,
         { from = "auto", to = "auto" }: ITranslateOptions
     ): Promise<string> {
-        const request = () => translate(content, this._langMap(from), this._langMap(to));
+        const request = () => translate(content, this._langMap(from),
+            this._langMap(to), false, false, USER_AGENT);
         let res;
         try {
             res = await request();
