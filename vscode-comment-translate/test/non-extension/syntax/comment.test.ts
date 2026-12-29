@@ -16,6 +16,7 @@ import { Uri } from "vscode";
 import { createTextDocument } from "jest-mock-vscode";
 import { codeData } from "../../fixtures/codes";
 import { compileBlock } from "../../../src/syntax/compile";
+import { ICommentBlock } from "../../../src/interface";
 import { getConfig } from '../../../src/configuration';
 import { mockTextMateService } from '../mocks';
 import { autoMutualTranslate } from "../../../src/translate/manager";
@@ -84,5 +85,51 @@ describe("Comment", () => {
             await Promise.all(blocksTasks);
         }
 
+    });
+
+    describe("Gaps inside a line", () => {
+        const words: Record<string, string> = {
+            'Likes:': '点赞：',
+            'Args:': '参数：',
+            'None': '无',
+            'Total Accepted:': '总接受数：',
+        };
+        const lines = [' * Likes:    18467', ' * Args:\tNone', ' *', ' * 0       8'];
+        const compile = (texts: string[], translate: (text: string) => Promise<string>) => {
+            (getConfig as jest.Mock).mockReturnValue(undefined);
+            const tokens = texts.map(text => ({ text, ignoreStart: 2 }));
+            const block = { comment: texts.join('\n'), tokens } as unknown as ICommentBlock;
+            return compileBlock(block, 'plaintext', 'zh-CN', translate, false);
+        };
+
+        test("Spaces and tabs are kept without sending them", async () => {
+            const translate = jest.fn(async (text: string) => {
+                return text.split('\n').map(line => words[line]).join('\n');
+            });
+            const res = await compile(lines, translate);
+
+            expect(translate).toHaveBeenCalledTimes(1);
+            expect(translate.mock.calls[0][0]).toBe('Likes:\nArgs:\nNone');
+            expect(res.targets).toEqual(['点赞：    18467', '参数：\t无', '0       8']);
+            expect(res.translatedText).toBe(' * 点赞：    18467\n * 参数：\t无\n *\n * 0       8');
+        });
+
+        test("Gaps are kept when the service merges lines", async () => {
+            const res = await compile(lines, async text => words[text] ?? '合并的译文');
+
+            expect(res.targets).toEqual(['点赞：    18467', '参数：\t无', '0       8']);
+        });
+
+        test("Nothing is lost when the retries fail", async () => {
+            const res = await compile(lines, async text => text.includes('\n') ? '合并的译文' : '');
+
+            expect(res.translatedText).toBe(lines.join('\n'));
+        });
+
+        test("A single line keeps its gap", async () => {
+            const res = await compile([' * Total Accepted:    6.5M'], async text => words[text]);
+
+            expect(res.translatedText).toBe(' * 总接受数：    6.5M');
+        });
     });
 });

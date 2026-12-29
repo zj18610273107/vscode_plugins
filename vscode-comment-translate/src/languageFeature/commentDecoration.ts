@@ -9,7 +9,7 @@ import {
 import { ctx } from "../extension";
 import { usePlaceholderCodeLensProvider } from "./codelen";
 import { ICommentBlock, ICommentToken, ITranslatedText } from "../interface";
-import { getTextLength } from "../util/string";
+import { getTabSize, getTextLength } from "../util/string";
 import { cachedTranslate, translateManager } from "../translate/manager";
 
 export class CommentDecoration {
@@ -195,9 +195,11 @@ export class CommentDecoration {
                 },
             };
         }
+        // The editor collapses runs of spaces and tabs in contentText by default.
+        const whitespace = `white-space: pre; tab-size: ${getTabSize()};`;
         return {
             before: {
-                textDecoration: `none; font-size: 1em; display: inline-block; position: relative; width: 0; top: ${-1.3}em;`,
+                textDecoration: `none; font-size: 1em; display: inline-block; position: relative; width: 0; top: ${-1.3}em; ${whitespace}`,
                 contentText: text,
                 color: 'var(--vscode-editorCodeLens-foreground)',
             },

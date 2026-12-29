@@ -31,12 +31,54 @@ function ignoreStringTag(tokens: ICommentToken[], regular: string) {
 }
 
 function humanize(originText: string) {
-    const needHumanize = originText.trim().indexOf(' ') < 0;
+    const needHumanize = !/\s/.test(originText.trim());
     if (needHumanize) {
         // Converted to natural language
         return humanizeString(originText);
     }
     return '';
+}
+
+// Tabs or runs of spaces inside a line, e.g. between aligned columns.
+const GAP_RE = /(\s{2,}|\t)/;
+
+// Translate each line and keep its gaps. Translation services drop or resize
+// them, so only the text between the gaps is sent, one piece per line.
+async function translateLines(
+    lines: string[],
+    translate: (text: string) => Promise<string>,
+): Promise<string> {
+    const rows = lines.map(line => line.split(GAP_RE));
+    // A line without gaps is sent whole. Otherwise skip the gaps themselves and
+    // the pieces without a word, e.g. numbers and table borders.
+    const isSource = (piece: string, row: string[]) =>
+        row.length === 1 || /\p{L}{2}/u.test(piece);
+    const sources = rows.flatMap(row => row.filter(piece => isSource(piece, row)));
+    if (sources.length === 0) return lines.join('\n');
+
+    const translated = await translate(sources.join('\n'));
+    if (!translated) return translated;
+
+    let results = sources.length > 1 ? translated.split('\n') : [translated];
+    if (results.length !== sources.length) {
+        // Some translation services merge multiline input into fewer lines.
+        // Translate each piece separately so comment formatting can be restored.
+        const settled = await Promise.allSettled(sources.map(text => translate(text)));
+        // Keep the source piece when its translation fails, e.g. Bing cannot
+        // translate a bare identifier.
+        results = settled.map((res, i) => {
+            return res.status === 'fulfilled' && res.value ? res.value : sources[i];
+        });
+        // Keep the merged translation if all fail, unless it lacks the pieces
+        // that were not sent.
+        const allFailed = settled.every(res => res.status === 'rejected' || !res.value);
+        if (allFailed && rows.every(row => row.length === 1)) return translated;
+    }
+
+    let next = 0;
+    return rows
+        .map(row => row.map(piece => isSource(piece, row) ? results[next++] : piece).join(''))
+        .join('\n');
 }
 
 function combineLine(texts: string[]) {
@@ -86,11 +128,12 @@ export async function compileBlock(
     let humanizeText: string = '';
     const { comment: originText } = block;
     let { tokens } = block;
+    const request = (text: string) => translate(text, { to: targetLanguage }, true);
 
     if (!tokens) {
         // No tokens means select translation or single word translation, only need to produce simple results
         humanizeText = humanize(originText);
-        translatedText = await translate(humanizeText || originText, { to: targetLanguage }, true);
+        translatedText = await translateLines([humanizeText || originText], request);
     } else {
         // Tokens represent comments, strings, and need to be structured
 
@@ -137,23 +180,7 @@ export async function compileBlock(
             if (tokens.length === 1) {
                 humanizeText = humanize(validText);
             }
-            translatedText = await translate(humanizeText || validText, { to: targetLanguage }, true);
-
-            // Some translation services merge multiline input into fewer lines.
-            // Translate each source line separately so comment formatting can be restored.
-            if (validText.includes('\n') && translatedText && translatedText.split('\n').length !== validTexts.length) {
-                const sourceLines = validText.split('\n');
-                const lineTranslations = await Promise.allSettled(
-                    sourceLines.map(text => translate(text, { to: targetLanguage }, true))
-                );
-                // Keep the source line when its translation fails, e.g. Bing cannot
-                // translate a bare identifier. Keep the merged translation if all fail.
-                if (lineTranslations.some(res => res.status === 'fulfilled' && res.value)) {
-                    translatedText = lineTranslations
-                        .map((res, i) => res.status === 'fulfilled' && res.value ? res.value : sourceLines[i])
-                        .join('\n');
-                }
-            }
+            translatedText = await translateLines(humanizeText ? [humanizeText] : validTexts, request);
 
             if (tokens.length === 1 && translatedText.includes('\n')) {
                 const { text, ignoreStart = 0, ignoreEnd = 0 } = tokens[0];
