@@ -88,8 +88,6 @@
 scripts/package-install-all.sh code_selected
 ```
 
-扩展 ID 沿用 `codex-publisher.codex-code-selected`，改动 ID 会被 VS Code 当成另一个扩展，旧版本不会被替换。
-
 从旧的 Easy Claude 扩展迁移时，先卸载它，避免右键菜单和快捷键重复：
 
 ```bash

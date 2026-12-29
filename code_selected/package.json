@@ -1,9 +1,9 @@
 {
-  "name": "codex-code-selected",
+  "name": "code-selected",
   "displayName": "Code Selected (Claude)",
   "description": "Send selected code to Claude Code CLI running in the VS Code terminal",
   "version": "0.2.0",
-  "publisher": "codex-publisher",
+  "publisher": "local",
   "license": "MIT",
   "icon": "icon.png",
   "engines": {
